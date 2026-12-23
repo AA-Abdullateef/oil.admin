@@ -131,6 +131,9 @@ Route::prefix('admin')
             Route::resource('sub-methods', Admin\SubMethodController::class)->except(['show']);
             Route::get('settings', [Admin\SettingController::class, 'index'])->name('settings.index');
             Route::post('settings', [Admin\SettingController::class, 'update'])->name('settings.update');
+
+            Route::get('contact-information', [Admin\ContactInformationController::class, 'edit'])->name('contact-information.edit');
+            Route::put('contact-information', [Admin\ContactInformationController::class, 'update'])->name('contact-information.update');
         });
     });
 

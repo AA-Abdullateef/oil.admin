@@ -22,6 +22,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/countries',                         [V1\LocationController::class, 'countries']);
     Route::get('/countries/{countrySlug}/states',    [V1\LocationController::class, 'statesBySlug']);
     Route::get('/states',                            [V1\LocationController::class, 'states']);
+    Route::get('/contact-information',               [V1\ContactInformationController::class, 'show']);
 
 
     // ── Authenticated (no KYC required) ──────────────────────────

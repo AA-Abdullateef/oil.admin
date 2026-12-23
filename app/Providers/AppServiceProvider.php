@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use App\Models\Asset;
+use App\Models\ContactSetting;
 use App\Models\DepositProof;
 use App\Models\Earning;
 use App\Models\Method;
@@ -41,6 +42,7 @@ class AppServiceProvider extends ServiceProvider
         });
 
         Asset::observe([AuditObserver::class, AssetObserver::class]);
+        ContactSetting::observe(AuditObserver::class);
         DepositProof::observe(AuditObserver::class);
         Earning::observe(AuditObserver::class);
         Method::observe(AuditObserver::class);

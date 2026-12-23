@@ -139,6 +139,126 @@
           ]
         },
         {
+          "name": "Contact Information",
+          "request": {
+            "auth": {
+              "type": "noauth"
+            },
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{api_base}}/contact-information",
+            "description": "Public, read-only company contact details managed by administrators in the admin panel (Admin > Contact Information). No auth required. Every field is optional and may be null \u2014 hide any channel that is null. When nothing has been configured yet the endpoint still returns 200 with the same shape and every value null (see the second saved example). email_url is a mailto: link built from email. location.address is plain text and may contain line breaks. livechat_url is NOT guaranteed to be a URL: it is either a chat link or an embed script / integration entry point exactly as the administrator entered it (see the third saved example) \u2014 inspect it before use. The other link fields are validated http/https links."
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('Returns the stable contact-information contract', function () {",
+                  "  pm.response.to.have.status(200);",
+                  "  pm.expect(body.success).to.eql(true);",
+                  "  ['whatsapp_url','livechat_url','facebook_url','instagram_url','email','email_url'].forEach(k => pm.expect(body.data).to.have.property(k));",
+                  "  pm.expect(body.data.location).to.have.all.keys('address', 'google_maps_url');",
+                  "});"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 OK - configured",
+              "originalRequest": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{api_base}}/contact-information",
+                "description": "Public, read-only company contact details managed by administrators in the admin panel (Admin > Contact Information). No auth required. Every field is optional and may be null \u2014 hide any channel that is null. When nothing has been configured yet the endpoint still returns 200 with the same shape and every value null (see the second saved example). email_url is a mailto: link built from email. location.address is plain text and may contain line breaks. livechat_url is NOT guaranteed to be a URL: it is either a chat link or an embed script / integration entry point exactly as the administrator entered it (see the third saved example) \u2014 inspect it before use. The other link fields are validated http/https links."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Contact information retrieved.\",\n  \"data\": {\n    \"whatsapp_url\": \"https://wa.me/2348012345678\",\n    \"livechat_url\": \"https://chat.oilshares.example/support\",\n    \"facebook_url\": \"https://facebook.com/oilshares\",\n    \"instagram_url\": \"https://instagram.com/oilshares\",\n    \"email\": \"contact@oilshares.example\",\n    \"email_url\": \"mailto:contact@oilshares.example\",\n    \"location\": {\n      \"address\": \"12 Marina Road, Lagos, Nigeria\",\n      \"google_maps_url\": \"https://maps.google.com/?q=12+Marina+Road+Lagos\"\n    }\n  }\n}"
+            },
+            {
+              "name": "200 OK - not configured yet",
+              "originalRequest": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{api_base}}/contact-information",
+                "description": "Public, read-only company contact details managed by administrators in the admin panel (Admin > Contact Information). No auth required. Every field is optional and may be null \u2014 hide any channel that is null. When nothing has been configured yet the endpoint still returns 200 with the same shape and every value null (see the second saved example). email_url is a mailto: link built from email. location.address is plain text and may contain line breaks. livechat_url is NOT guaranteed to be a URL: it is either a chat link or an embed script / integration entry point exactly as the administrator entered it (see the third saved example) \u2014 inspect it before use. The other link fields are validated http/https links."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Contact information has not been configured yet.\",\n  \"data\": {\n    \"whatsapp_url\": null,\n    \"livechat_url\": null,\n    \"facebook_url\": null,\n    \"instagram_url\": null,\n    \"email\": null,\n    \"email_url\": null,\n    \"location\": {\n      \"address\": null,\n      \"google_maps_url\": null\n    }\n  }\n}"
+            },
+            {
+              "name": "200 OK - livechat_url is an embed script",
+              "originalRequest": {
+                "auth": {
+                  "type": "noauth"
+                },
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{api_base}}/contact-information",
+                "description": "Public, read-only company contact details managed by administrators in the admin panel (Admin > Contact Information). No auth required. Every field is optional and may be null \u2014 hide any channel that is null. When nothing has been configured yet the endpoint still returns 200 with the same shape and every value null (see the second saved example). email_url is a mailto: link built from email. location.address is plain text and may contain line breaks. livechat_url is NOT guaranteed to be a URL: it is either a chat link or an embed script / integration entry point exactly as the administrator entered it (see the third saved example) \u2014 inspect it before use. The other link fields are validated http/https links."
+              },
+              "status": "OK",
+              "code": 200,
+              "_postman_previewlanguage": "json",
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "cookie": [],
+              "body": "{\n  \"success\": true,\n  \"message\": \"Contact information retrieved.\",\n  \"data\": {\n    \"whatsapp_url\": \"https://wa.me/2348012345678\",\n    \"livechat_url\": \"<script>\\n(function(){ var s=document.createElement('script'); s.async=true;\\ns.src='https://embed.chat-provider.example/abc123/default';\\ndocument.head.appendChild(s); })();\\n</script>\",\n    \"facebook_url\": \"https://facebook.com/oilshares\",\n    \"instagram_url\": \"https://instagram.com/oilshares\",\n    \"email\": \"contact@oilshares.example\",\n    \"email_url\": \"mailto:contact@oilshares.example\",\n    \"location\": {\n      \"address\": \"12 Marina Road, Lagos, Nigeria\",\n      \"google_maps_url\": \"https://maps.google.com/?q=12+Marina+Road+Lagos\"\n    }\n  }\n}"
+            }
+          ]
+        },
+        {
           "name": "Countries",
           "event": [
             {

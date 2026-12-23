@@ -56,6 +56,7 @@ Affected frontend contract changes:
 | `GET /countries/{countrySlug}/states` | Still returns `country` as a top-level extra alongside the new success envelope. |
 | List endpoints with pagination metadata | `meta` remains top-level beside `success`, `message`, and `data`. Affected: `/balances/transactions`, `/transactions`, `/notifications`. |
 | `GET /deposits/{deposit}/proof`, `GET /withdrawals/{withdrawal}/proof` | Unchanged binary file responses; do not expect JSON envelopes. |
+| `GET /contact-information` | **New** public endpoint returning the company's admin-managed contact links, email, and address. See [Contact Information](#contact-information). |
 
 ## Common Errors
 
@@ -438,6 +439,81 @@ Frontend notes:
 
 - Use this to display platform/support details and deposit/withdrawal limits.
 - Payment instructions now come from `GET /sub-methods/{subMethod}`.
+
+### Contact Information
+
+`GET /contact-information`
+
+Auth: public (no token required). Read-only — contact details are edited by administrators in the admin panel (Admin → Contact Information), never through the API.
+
+Response when configured:
+
+```json
+{
+  "success": true,
+  "message": "Contact information retrieved.",
+  "data": {
+    "whatsapp_url": "https://wa.me/2348012345678",
+    "livechat_url": "https://chat.example.com/support",
+    "facebook_url": "https://facebook.com/oilshares",
+    "instagram_url": "https://instagram.com/oilshares",
+    "email": "contact@oilshares.example",
+    "email_url": "mailto:contact@oilshares.example",
+    "location": {
+      "address": "12 Marina Road, Lagos, Nigeria",
+      "google_maps_url": "https://maps.google.com/?q=12+Marina+Road+Lagos"
+    }
+  }
+}
+```
+
+Response when an admin has not configured anything yet (still `200`, same shape, every value `null`):
+
+```json
+{
+  "success": true,
+  "message": "Contact information has not been configured yet.",
+  "data": {
+    "whatsapp_url": null,
+    "livechat_url": null,
+    "facebook_url": null,
+    "instagram_url": null,
+    "email": null,
+    "email_url": null,
+    "location": {
+      "address": null,
+      "google_maps_url": null
+    }
+  }
+}
+```
+
+Field contract (names are stable):
+
+| Field | Type | Notes |
+| --- | --- | --- |
+| `whatsapp_url` | string \| null | `http`/`https` link, e.g. a `wa.me` link |
+| `livechat_url` | string \| null | **Not guaranteed to be a URL.** Either a chat link or an embed script / any integration entry point, exactly as the administrator entered it (up to 10,000 characters, may contain line breaks). Field name kept for contract stability |
+| `facebook_url` | string \| null | `http`/`https` link |
+| `instagram_url` | string \| null | `http`/`https` link |
+| `email` | string \| null | Lower-case email address |
+| `email_url` | string \| null | `mailto:` link built from `email`; `null` whenever `email` is `null` |
+| `location.address` | string \| null | Plain text, may contain line breaks (`\n`). Render as text, never as HTML |
+| `location.google_maps_url` | string \| null | `http`/`https` link |
+
+Frontend notes:
+
+- Every field is optional and independent. Hide any channel whose value is `null`; do not show empty buttons or dead links.
+- `null` everywhere simply means nothing is configured yet — it is not an error, so no special error handling is needed.
+- Open external links with `target="_blank" rel="noopener noreferrer"`.
+- `whatsapp_url`, `facebook_url`, `instagram_url` and `location.google_maps_url` are validated server-side to `http`/`https` only, with no embedded credentials, so they are safe to use as `href` values.
+- `livechat_url` is the exception — it is **not** validated as a link. Decide how to use it by inspecting the value:
+  - Starts with `http://` or `https://` → a chat page link; render it as a normal link/button.
+  - Contains `<script` → an embed snippet from the chat provider. Setting it with `innerHTML` will **not** run the script; parse it and re-create the `<script>` elements (copying `src` and inline code) when you want the widget to load.
+  - Anything else → an integration entry point agreed with the administrator; handle it in your own code.
+  - Treat it as trusted, administrator-supplied configuration and use it only for the chat widget. Never render it as HTML anywhere else, and add the chat provider's host to your Content-Security-Policy if you use one.
+- Do not cache this response for long; values change when an administrator saves the form.
+- `GET /settings` also returns `platform.support_email` / `support_phone`. Those are platform settings used in system emails; use `GET /contact-information` for the contact page and social/chat links.
 
 ### Countries
 
@@ -1377,7 +1453,7 @@ Response:
 ## Recommended Frontend Screens
 
 - Auth: login, register, forgot password, reset password.
-- Public contact: submit support messages from guest or signed-in users.
+- Public contact: submit support messages from guest or signed-in users, and show contact channels from `GET /contact-information`.
 - App bootstrap: dashboard loads user, profile, KYC status, balances, assets, methods, notifications.
 - KYC: status screen, upload form, rejected-resubmission state, verified state.
 - Wallet: balances, deposit form, withdrawal form, transaction history.
@@ -1389,19 +1465,20 @@ Response:
 ## Postman Run Order
 
 1. Public / Send Contact Message
-2. Public / Countries
-3. Public / States By Country Slug
-4. Auth / Login - Test User
-5. Auth / Dashboard
-6. Catalog / Assets
-7. Catalog / Payment Methods
-8. Catalog / Bank Sub Methods
-9. Catalog / Crypto Sub Methods
-10. Catalog / Sub Method Detail
-11. Balances Holdings Trades / Balances
-12. Deposits / List Deposits
-13. Deposits / Deposit Detail
-14. Deposits / View Deposit Proof
-15. Withdrawals / List Withdrawals
-16. Withdrawals / Withdrawal Detail
-17. Withdrawals / View Withdrawal Proof
+2. Public / Contact Information
+3. Public / Countries
+4. Public / States By Country Slug
+5. Auth / Login - Test User
+6. Auth / Dashboard
+7. Catalog / Assets
+8. Catalog / Payment Methods
+9. Catalog / Bank Sub Methods
+10. Catalog / Crypto Sub Methods
+11. Catalog / Sub Method Detail
+12. Balances Holdings Trades / Balances
+13. Deposits / List Deposits
+14. Deposits / Deposit Detail
+15. Deposits / View Deposit Proof
+16. Withdrawals / List Withdrawals
+17. Withdrawals / Withdrawal Detail
+18. Withdrawals / View Withdrawal Proof
